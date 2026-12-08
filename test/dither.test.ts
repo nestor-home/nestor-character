@@ -31,6 +31,7 @@ describe("the breathing dither", () => {
     let next = 1;
     const canvas = { dataset: { from: "0", to: "0.6" }, getContext: () => null } as unknown as HTMLCanvasElement;
     const watching: string[] = [];
+    let onScreen: (entries: { isIntersecting: boolean }[]) => void = () => {};
     vi.stubGlobal("matchMedia", () => ({ matches: reduced }));
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
       frames.push([next, callback]);
@@ -42,6 +43,9 @@ describe("the breathing dither", () => {
     vi.stubGlobal(
       "IntersectionObserver",
       class {
+        constructor(callback: typeof onScreen) {
+          onScreen = callback;
+        }
         observe() {
           watching.push("observe");
         }
@@ -57,7 +61,8 @@ describe("the breathing dither", () => {
         for (const [, callback] of due) callback(now);
       }
     };
-    return { canvas, run, watching, pending: () => frames.length };
+    const scroll = (visible: boolean) => onScreen([{ isIntersecting: visible }]);
+    return { canvas, run, scroll, watching, pending: () => frames.length };
   }
 
   afterEach(() => vi.unstubAllGlobals());
@@ -73,6 +78,16 @@ describe("the breathing dither", () => {
     expect(canvas.dataset).toEqual({ from: "0", to: "0.6" });
     expect(pending()).toBe(0);
     expect(watching).toEqual(["observe", "disconnect"]);
+  });
+
+  it("asks for no frame while it is off screen, and breathes again when it comes back", () => {
+    const { canvas, run, scroll, pending } = browser();
+    animateDither(canvas);
+    scroll(false);
+    expect(pending()).toBe(0);
+    scroll(true);
+    run(1_200);
+    expect(canvas.dataset.to).not.toBe("0.6");
   });
 
   it("stays still for a reader who asked for less motion", () => {

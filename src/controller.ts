@@ -69,6 +69,8 @@ export class NestorController {
   private saccadeTimer = 0;
   private sayTimer = 0;
   private held = 0;
+  /** the pose last written, so a character at rest stops touching its style */
+  private written = "";
   private readonly observer: IntersectionObserver | null;
   private readonly onVisibility = () => this.sync();
 
@@ -232,11 +234,18 @@ export class NestorController {
   }
 
   private apply(g: Gaze): void {
+    const gx = g.gx.toFixed(2);
+    const gy = g.gy.toFixed(2);
+    const turn = g.turn.toFixed(3);
+    const lean = g.lean.toFixed(2);
+    const pose = `${gx} ${gy} ${turn} ${lean}`;
+    if (pose === this.written) return;
+    this.written = pose;
     const style = this.element.style;
-    style.setProperty("--nestor-gx", g.gx.toFixed(2));
-    style.setProperty("--nestor-gy", g.gy.toFixed(2));
-    style.setProperty("--nestor-turn", g.turn.toFixed(3));
-    style.setProperty("--nestor-lean", g.lean.toFixed(2));
+    style.setProperty("--nestor-gx", gx);
+    style.setProperty("--nestor-gy", gy);
+    style.setProperty("--nestor-turn", turn);
+    style.setProperty("--nestor-lean", lean);
   }
 
   private scheduleBlink(): void {
