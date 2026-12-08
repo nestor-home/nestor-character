@@ -56,8 +56,11 @@ export function drawDither(canvas: HTMLCanvasElement): void {
   const cell = Math.max(1, Math.round(dot * ratio));
   const { width, height } = canvas.getBoundingClientRect();
   if (!width || !height) return;
-  canvas.width = Math.round(width * ratio);
-  canvas.height = Math.round(height * ratio);
+  // resizing a canvas reallocates its bitmap: only when its box changed, not on every breath
+  const w = Math.round(width * ratio);
+  const h = Math.round(height * ratio);
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = getComputedStyle(canvas).color;
   const cols = Math.ceil(canvas.width / cell);
@@ -95,22 +98,27 @@ export function animateDither(
   const to = Number(canvas.dataset.to ?? 0.6);
   drawDither(canvas);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
-  let visible = true;
-  const seen = new IntersectionObserver(([entry]) => {
-    visible = entry?.isIntersecting ?? true;
-  });
-  seen.observe(canvas);
   let last = 0;
   let request = 0;
   const tick = (now: number) => {
     request = requestAnimationFrame(tick);
-    if (!visible || now - last < frame) return;
+    if (now - last < frame) return;
     last = now;
     const swell = breathing(now / 1000, period);
     canvas.dataset.from = String(from * swell);
     canvas.dataset.to = String(to * swell);
     drawDither(canvas);
   };
+  // no frames at all while it is off screen
+  const seen = new IntersectionObserver(([entry]) => {
+    const visible = entry?.isIntersecting ?? true;
+    if (visible && !request) request = requestAnimationFrame(tick);
+    if (!visible && request) {
+      cancelAnimationFrame(request);
+      request = 0;
+    }
+  });
+  seen.observe(canvas);
   request = requestAnimationFrame(tick);
   return () => {
     cancelAnimationFrame(request);
