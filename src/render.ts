@@ -190,8 +190,8 @@ export interface LogoOptions {
 }
 
 /**
- * The logo as HTML (text in the page's display font, so it stays crisp and selectable-free):
- * size it with `font-size` on the element or a parent. Styles are in `nestor.css`.
+ * The logo as HTML, its word in the page's display font so it stays crisp: size it with
+ * `font-size` on the element or a parent. Styles are in `nestor.css`.
  */
 export function renderLogo({ variant = "bow", label = "Nestor", className = "" }: LogoOptions = {}): string {
   const mark =

@@ -26,15 +26,17 @@ nestor.state = "thinking";
 ```
 
 States: `idle`, `listening`, `thinking`, `speaking`, `laughing`, `sleeping`, `working`,
-`concerned`, `dizzy` (spiral eyes; under reduced motion they stay still). Colours follow the page's `--ink`, `--paper` and `--ember` custom properties. The
-controller pauses off screen and when the tab is hidden, and holds a static pose under
-`prefers-reduced-motion`.
+`concerned`, `dizzy` (spiral eyes). Colours follow the page's `--ink`, `--paper` and `--ember`
+custom properties. The controller pauses off screen and when the tab is hidden, and holds a static
+pose under `prefers-reduced-motion`.
 
-Also exported: `renderLogo()` (the wordmark and its bow tie), `renderBowTie()`,
-`renderMarkStill()` (the monogram, for icons), `renderNestorStill()` (written colours, for favicons
-and sharing images), `drawDither(canvas)`, `animateDither(canvas)` (the texture breathing, still under reduced motion; it
-returns its stop) and `ditherSvg()` (the texture), and `geometry` (the shapes
-as data).
+Also exported:
+
+- `renderLogo()` (the wordmark and its bow tie), `renderBowTie()`, `renderMarkStill()` (the
+  monogram, for icons), `renderNestorStill()` (written colours, for favicons and sharing images);
+- `drawDither(canvas)`, `animateDither(canvas)` (the texture breathing, paused off screen and still
+  under reduced motion; returns its stop), `ditherSvg()`, `BAYER` and `breathing()`;
+- `geometry`, the shapes as data.
 
 ## React
 
